@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Oshi-Schedule AI - 推しのメディア出演やイベント情報を自動で整理し、ファンを情報の波から救い出す専用カレンダープロトタイプ。">
+    <title>Oshi-Schedule AI | 推し活スケジュール一元管理</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome (Icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg-container">
+        <div class="circle circle-1"></div>
+        <div class="circle circle-2"></div>
+        <div class="circle circle-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- サイドバーナビゲーション -->
+        <aside class="sidebar">
+            <div class="logo-section">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-calendar-check-in-gradient">✨</i>
+                </div>
+                <h1>Oshi-Schedule <span class="accent-text">AI</span></h1>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" id="btn-tab-calendar" onclick="switchTab('calendar')">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>カレンダー</span>
+                </button>
+                <button class="nav-item" id="btn-tab-ai" onclick="switchTab('ai')">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>AI自動抽出</span>
+                    <span class="badge">PRO</span>
+                </button>
+                <button class="nav-item" id="btn-tab-settings" onclick="switchTab('settings')">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>通知・連携設定</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="oshi-selector-card">
+                    <h3><i class="fa-solid fa-star"></i> 追っている推し</h3>
+                    <div class="oshi-tags">
+                        <span class="oshi-tag tag-idol-a" data-oshi="idol-a">
+                            <span class="dot"></span> アイドルA
+                        </span>
+                        <span class="oshi-tag tag-vtuber-b" data-oshi="vtuber-b">
+                            <span class="dot"></span> VTuber B
+                        </span>
+                        <span class="oshi-tag tag-group-x" data-oshi="group-x">
+                            <span class="dot"></span> グループX
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- メインコンテンツ -->
+        <main class="main-content">
+            <!-- ヘッダー -->
+            <header class="main-header">
+                <div class="header-left">
+                    <h2 id="view-title">📅 イベントカレンダー</h2>
+                    <p class="subtitle" id="view-subtitle">推しの予定を網羅したあなただけのスケジュール表</p>
+                </div>
+                <div class="header-right">
+                    <div class="quick-add-btn" id="btn-quick-add" onclick="openAddModal()">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>手動で予定を追加</span>
+                    </div>
+                    <div class="user-profile">
+                        <div class="avatar">🎁</div>
+                        <span class="username">ファンユーザー</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- タブコンテンツエリア -->
+            <div class="content-body">
+                
+                <!-- 1. カレンダータブ -->
+                <section id="tab-calendar" class="tab-panel active">
+                    <div class="calendar-layout">
+                        <!-- カレンダーメイン -->
+                        <div class="calendar-card glass-card">
+                            <div class="calendar-controls">
+                                <div class="calendar-nav">
+                                    <button class="ctrl-btn" id="btn-prev-month" onclick="changeMonth(-1)">
+                                        <i class="fa-solid fa-chevron-left"></i>
+                                    </button>
+                                    <h3 id="current-month-year">2026年 6月</h3>
+                                    <button class="ctrl-btn" id="btn-next-month" onclick="changeMonth(1)">
+                                        <i class="fa-solid fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                                <div class="calendar-views">
+                                    <button class="view-btn active" id="btn-view-month">月</button>
+                                    <button class="view-btn" id="btn-view-week">週</button>
+                                    <button class="view-btn" id="btn-view-list">リスト</button>
+                                </div>
+                            </div>
+                            
+                            <!-- カレンダーグリッド -->
+                            <div class="calendar-grid-wrapper">
+                                <div class="weekdays-grid">
+                                    <div>日</div>
+                                    <div>月</div>
+                                    <div>火</div>
+                                    <div>水</div>
+                                    <div>木</div>
+                                    <div>金</div>
+                                    <div>土</div>
+                                </div>
+                                <div class="days-grid" id="calendar-days">
+                                    <!-- JSで動的に生成 -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- カレンダー右側サイドバー：直近の予定タイムライン -->
+                        <div class="timeline-sidebar glass-card">
+                            <div class="sidebar-title">
+                                <h3><i class="fa-solid fa-fire-flame-curved"></i> 直近の重要イベント</h3>
+                            </div>
+                            <div class="timeline-list" id="upcoming-events-list">
+                                <!-- JSで動的に追加 -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. AI自動抽出タブ -->
+                <section id="tab-ai" class="tab-panel">
+                    <div class="ai-extractor-layout">
+                        <!-- 入力エリア -->
+                        <div class="ai-input-card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-wand-magic-sparkles gradient-icon"></i>
+                                <div>
+                                    <h3>AI スケジュール自動抽出</h3>
+                                    <p>SNSの告知や配信予定のテキストをコピペするだけで、AIが自動で日時と内容を解析します。</p>
+                                </div>
+                            </div>
+                            
+                            <div class="sample-presets">
+                                <span class="preset-label">サンプルテキストを試す:</span>
+                                <button class="preset-btn" onclick="loadSampleText(1)">📢 アイドルAライブ情報</button>
+                                <button class="preset-btn" onclick="loadSampleText(2)">📺 VTuber B配信予定</button>
+                                <button class="preset-btn" onclick="loadSampleText(3)">🎟️ グループXチケット締切</button>
+                            </div>
+
+                            <textarea id="ai-input-text" placeholder="ここにSNSの投稿や告知文を貼り付けてください...&#10;(例: アイドルAが来週土曜日6月13日の19:00からYouTubeで記念特番を生配信決定！アーカイブは1週間限定です！)"></textarea>
+                            
+                            <button class="action-btn" id="btn-extract-ai" onclick="runAIExtractor()">
+                                <i class="fa-solid fa-brain"></i>
+                                <span>AIでスケジュールを解析・抽出</span>
+                            </button>
+                        </div>
+
+                        <!-- 解析結果プレビュー -->
+                        <div class="ai-result-card glass-card" id="ai-result-section">
+                            <div class="result-placeholder" id="ai-placeholder">
+                                <i class="fa-solid fa-robot"></i>
+                                <p>テキストを入力して解析を実行すると、ここに自動抽出されたスケジュール候補が表示されます。</p>
+                            </div>
+                            
+                            <div class="result-content hidden" id="ai-result-content">
+                                <div class="result-header">
+                                    <span class="status-badge"><i class="fa-solid fa-check"></i> 解析完了</span>
+                                    <h4>以下のイベントを検出しました</h4>
+                                </div>
+
+                                <div class="extracted-fields">
+                                    <div class="field-group">
+                                        <label>対象の推し</label>
+                                        <select id="ext-oshi">
+                                            <option value="idol-a">アイドルA</option>
+                                            <option value="vtuber-b">VTuber B</option>
+                                            <option value="group-x">グループX</option>
+                                        </select>
+                                    </div>
+                                    <div class="field-group">
+                                        <label>イベント名</label>
+                                        <input type="text" id="ext-title">
+                                    </div>
+                                    <div class="field-row">
+                                        <div class="field-group">
+                                            <label>日付</label>
+                                            <input type="date" id="ext-date">
+                                        </div>
+                                        <div class="field-group">
+                                            <label>開始時間</label>
+                                            <input type="time" id="ext-time">
+                                        </div>
+                                    </div>
+                                    <div class="field-group">
+                                        <label>イベント種別</label>
+                                        <select id="ext-type">
+                                            <option value="live">ライブ・イベント</option>
+                                            <option value="stream">生配信 / プレミア公開</option>
+                                            <option value="ticket">チケット・予約締切</option>
+                                            <option value="media">メディア出演</option>
+                                        </select>
+                                    </div>
+                                    <div class="field-group">
+                                        <label>詳細情報・メモ</label>
+                                        <textarea id="ext-memo" rows="2"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="result-actions">
+                                    <button class="btn-cancel" onclick="resetExtractor()">破棄</button>
+                                    <button class="btn-confirm" onclick="confirmExtractedEvent()">
+                                        <i class="fa-solid fa-calendar-plus"></i>
+                                        <span>カレンダーに登録</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. 通知・連携設定タブ -->
+                <section id="tab-settings" class="tab-panel">
+                    <div class="settings-layout">
+                        <!-- 通知カスタマイズ -->
+                        <div class="settings-card glass-card">
+                            <h3><i class="fa-solid fa-bell-concierge"></i> 見逃し防止！通知タイミング設定</h3>
+                            <p class="settings-desc">推しのイベント形態に合わせて、絶対に情報を見逃さないタイミングでスマートに通知します。</p>
+
+                            <div class="notification-groups">
+                                <div class="notification-item">
+                                    <div class="noti-info">
+                                        <div class="noti-title">
+                                            <i class="fa-solid fa-circle-play text-stream"></i>
+                                            <span>生配信・YouTubeプレミア公開</span>
+                                        </div>
+                                        <p class="noti-sub">リアルタイムで参加するために直前に通知</p>
+                                    </div>
+                                    <div class="noti-options">
+                                        <select id="cfg-stream-noti">
+                                            <option value="15m">15分前 (推奨)</option>
+                                            <option value="5m">5分前</option>
+                                            <option value="0m">開始時刻ぴったり</option>
+                                            <option value="none">通知しない</option>
+                                        </select>
+                                        <label class="switch">
+                                            <input type="checkbox" id="cfg-stream-active" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="notification-item">
+                                    <div class="noti-info">
+                                        <div class="noti-title">
+                                            <i class="fa-solid fa-ticket text-ticket"></i>
+                                            <span>チケット申込・グッズ予約締切</span>
+                                        </div>
+                                        <p class="noti-sub">「気づいたら終わってた」を防ぐため、余裕を持って複数回通知</p>
+                                    </div>
+                                    <div class="noti-options">
+                                        <select id="cfg-ticket-noti">
+                                            <option value="1d">1日前 ＆ 3時間前 (推奨)</option>
+                                            <option value="12h">12時間前のみ</option>
+                                            <option value="1h">1時間前のみ</option>
+                                            <option value="none">通知しない</option>
+                                        </select>
+                                        <label class="switch">
+                                            <input type="checkbox" id="cfg-ticket-active" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="notification-item">
+                                    <div class="noti-info">
+                                        <div class="noti-title">
+                                            <i class="fa-solid fa-tv text-media"></i>
+                                            <span>テレビ・ラジオなどメディア出演</span>
+                                        </div>
+                                        <p class="noti-sub">番組の録画予約やリアタイ視聴のための通知</p>
+                                    </div>
+                                    <div class="noti-options">
+                                        <select id="cfg-media-noti">
+                                            <option value="1h">1時間前 (推奨)</option>
+                                            <option value="30m">30分前</option>
+                                            <option value="0m">開始時刻ぴったり</option>
+                                            <option value="none">通知しない</option>
+                                        </select>
+                                        <label class="switch">
+                                            <input type="checkbox" id="cfg-media-active" checked>
+                                            <span class="slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="settings-actions">
+                                <button class="action-btn-secondary" onclick="showNotificationDemo()">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                    <span>テスト通知を送信してみる</span>
+                                </button>
+                                <button class="action-btn" onclick="saveSettings()">
+                                    <span>設定を保存</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 外部連携モック -->
+                        <div class="settings-card glass-card">
+                            <h3><i class="fa-solid fa-share-nodes"></i> 外部サービス連携</h3>
+                            <p class="settings-desc">いつも使っているチャットやカレンダーに自動でスケジュールとリマインダーを同期します。</p>
+
+                            <div class="integration-list">
+                                <div class="integration-item">
+                                    <div class="int-info">
+                                        <i class="fa-brands fa-line int-icon line-color"></i>
+                                        <div>
+                                            <h4>LINE Notify 連携</h4>
+                                            <p>毎朝その日の推しの予定をLINEでお届けします。</p>
+                                        </div>
+                                    </div>
+                                    <button class="int-btn connected" id="btn-int-line" onclick="toggleIntegration('line')">
+                                        連携中
+                                    </button>
+                                </div>
+
+                                <div class="integration-item">
+                                    <div class="int-info">
+                                        <i class="fa-brands fa-discord int-icon discord-color"></i>
+                                        <div>
+                                            <h4>Discord Webhook 連携</h4>
+                                            <p>自分専用の推し活サーバーのチャンネルにイベント情報を自動通知。</p>
+                                        </div>
+                                    </div>
+                                    <button class="int-btn" id="btn-int-discord" onclick="toggleIntegration('discord')">
+                                        連携する
+                                    </button>
+                                </div>
+
+                                <div class="integration-item">
+                                    <div class="int-info">
+                                        <i class="fa-brands fa-google int-icon google-color"></i>
+                                        <div>
+                                            <h4>Google カレンダー 同期</h4>
+                                            <p>プライベートの予定と一緒に、推し活スケジュールを自動で重ねて表示。</p>
+                                        </div>
+                                    </div>
+                                    <button class="int-btn" id="btn-int-google" onclick="toggleIntegration('google')">
+                                        連携する
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- 手動追加モーダル -->
+    <div class="modal-backdrop hidden" id="add-event-modal">
+        <div class="modal-card glass-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-calendar-plus text-primary"></i> 新しい予定の追加</h3>
+                <button class="close-modal-btn" onclick="closeAddModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="field-group">
+                    <label>対象の推し <span class="required">*</span></label>
+                    <select id="modal-oshi">
+                        <option value="idol-a">アイドルA</option>
+                        <option value="vtuber-b">VTuber B</option>
+                        <option value="group-x">グループX</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label>イベントタイトル <span class="required">*</span></label>
+                    <input type="text" id="modal-title" placeholder="例: ○○出演生放送">
+                </div>
+                <div class="field-row">
+                    <div class="field-group">
+                        <label>日付 <span class="required">*</span></label>
+                        <input type="date" id="modal-date">
+                    </div>
+                    <div class="field-group">
+                        <label>開始時間</label>
+                        <input type="time" id="modal-time" value="20:00">
+                    </div>
+                </div>
+                <div class="field-group">
+                    <label>カテゴリー</label>
+                    <select id="modal-type">
+                        <option value="live">ライブ・イベント</option>
+                        <option value="stream" selected>生配信 / プレミア公開</option>
+                        <option value="ticket">チケット・予約締切</option>
+                        <option value="media">メディア出演</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label>メモ・URL</label>
+                    <textarea id="modal-memo" placeholder="公式告知ツイートのURLや、配信部屋のURLなど" rows="2"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeAddModal()">キャンセル</button>
+                <button class="btn-confirm" onclick="saveNewEvent()">
+                    <i class="fa-solid fa-check"></i>
+                    <span>カレンダーに登録</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知コンテナ -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- App JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
