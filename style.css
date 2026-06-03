@@ -455,6 +455,73 @@ body {
     color: var(--text-main);
 }
 
+/* カテゴリーフィルター (v2) */
+.category-filters {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-glass);
+    flex-wrap: wrap;
+}
+
+.filter-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-right: 0.25rem;
+}
+
+.filter-btn {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    color: var(--text-muted);
+    padding: 0.45rem 1rem;
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition-smooth);
+}
+
+.filter-btn:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: var(--border-glass-hover);
+}
+
+.filter-btn.active {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 12px rgba(168, 85, 247, 0.2);
+}
+
+.filter-btn .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.filter-btn .dot-live {
+    background: var(--color-live);
+    box-shadow: 0 0 6px var(--color-live);
+}
+
+.filter-btn .dot-stream {
+    background: var(--color-stream);
+    box-shadow: 0 0 6px var(--color-stream);
+}
+
+.filter-btn .dot-ticket {
+    background: var(--color-ticket);
+    box-shadow: 0 0 6px var(--color-ticket);
+}
+
 /* カレンダーグリッド */
 .calendar-grid-wrapper {
     flex-grow: 1;

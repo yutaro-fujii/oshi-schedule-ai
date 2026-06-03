@@ -7,6 +7,7 @@ let currentYear = 2026;
 let currentMonth = 5; // JavaScriptの月は0-11（5は6月）
 let activeTab = 'calendar';
 let selectedOshiFilter = null; // 特定の推しでフィルタリングする場合
+let selectedCategoryFilter = 'all'; // カテゴリーフィルター (v2)
 
 // 初期イベントデータ（完全に架空のダミーデータ）
 let events = [
@@ -239,7 +240,8 @@ function createDayCell(dayNum, isOtherMonth, year, month, isToday = false) {
     const dayEvents = events.filter(e => {
         const isMatchDate = e.date === dateString;
         const isMatchOshi = !selectedOshiFilter || e.oshi === selectedOshiFilter;
-        return isMatchDate && isMatchOshi;
+        const isMatchCategory = selectedCategoryFilter === 'all' || e.type === selectedCategoryFilter;
+        return isMatchDate && isMatchOshi && isMatchCategory;
     });
     
     dayEvents.forEach(e => {
@@ -265,6 +267,30 @@ function createDayCell(dayNum, isOtherMonth, year, month, isToday = false) {
     });
     
     return cell;
+}
+
+// カテゴリーフィルターの制御 (v2)
+function filterCategory(category) {
+    selectedCategoryFilter = category;
+    
+    // 全てのフィルターボタンのactiveクラスを解除
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    
+    // 選択されたボタンをactiveにする
+    let btnId = 'btn-filter-all';
+    if (category === 'live') btnId = 'btn-filter-live';
+    else if (category === 'stream') btnId = 'btn-filter-stream';
+    else if (category === 'ticket') btnId = 'btn-filter-ticket';
+    
+    const targetBtn = document.getElementById(btnId);
+    if (targetBtn) targetBtn.classList.add('active');
+    
+    // カレンダー再描画
+    renderCalendar(currentYear, currentMonth);
+    
+    // トーストでお知らせ
+    const catName = category === 'all' ? 'すべて' : category === 'live' ? 'ライブ・イベント' : category === 'stream' ? '生配信' : 'チケット・締切';
+    showToast('🔍 フィルター適用', `カテゴリー「${catName}」の予定を表示しています。`, 'success');
 }
 
 // 月の切り替え
