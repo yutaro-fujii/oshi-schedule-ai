@@ -18,7 +18,8 @@ let events = [
         date: '2026-06-05',
         time: '20:00',
         type: 'stream',
-        memo: 'YouTube公式チャンネルにて配信！重大発表ありとのこと。'
+        memo: 'YouTube公式チャンネルにて配信！重大発表ありとのこと。',
+        links: [{ label: '📺 YouTubeで配信を見る (配信リンク)', url: 'https://youtube.com/example-idol-a', type: 'stream' }]
     },
     {
         id: 2,
@@ -27,7 +28,8 @@ let events = [
         date: '2026-06-10',
         time: '23:00',
         type: 'stream',
-        memo: 'いつものまったり雑談。お便りテーマ「最近ハマっていること」'
+        memo: 'いつものまったり雑談。お便りテーマ「最近ハマっていること」',
+        links: [{ label: '📺 配信部屋はこちら (配信リンク)', url: 'https://youtube.com/example-vtuber-b', type: 'stream' }]
     },
     {
         id: 3,
@@ -36,7 +38,8 @@ let events = [
         date: '2026-06-12',
         time: '23:59',
         type: 'ticket',
-        memo: 'チケット争奪戦予想。申込忘れ厳禁！'
+        memo: 'チケット争奪戦予想。申込忘れ厳禁！',
+        links: [{ label: '🎟️ チケット購入サイトへ (購入リンク)', url: 'https://example.com/ticket-group-x', type: 'ticket' }]
     },
     {
         id: 4,
@@ -45,7 +48,8 @@ let events = [
         date: '2026-06-15',
         time: '19:00',
         type: 'media',
-        memo: '新曲を地上波初披露！録画予約必須。'
+        memo: '新曲を地上波初披露！録画予約必須。',
+        links: [{ label: '🔗 音楽番組公式サイトへ', url: 'https://example.com/musicworld-tv', type: 'generic' }]
     },
     {
         id: 5,
@@ -54,7 +58,8 @@ let events = [
         date: '2026-06-20',
         time: '15:00',
         type: 'live',
-        memo: 'メインステージ出演予定。グッズ販売は11:00〜'
+        memo: 'メインステージ出演予定。グッズ販売は11:00〜',
+        links: [{ label: '🎟️ フェス公式サイトでチケット購入 (購入リンク)', url: 'https://example.com/summersonic', type: 'ticket' }]
     },
     {
         id: 6,
@@ -63,7 +68,8 @@ let events = [
         date: '2026-06-25',
         time: '20:00',
         type: 'stream',
-        memo: '全編無料の3Dライブ配信！オリジナル曲の発表あり。'
+        memo: '全編無料 of 3Dライブ配信！オリジナル曲の発表あり。',
+        links: [{ label: '📺 ライブ配信を見る (配信リンク)', url: 'https://youtube.com/example-vtuber-b-live', type: 'stream' }]
     },
     {
         id: 7,
@@ -72,7 +78,8 @@ let events = [
         date: '2026-06-30',
         time: '23:59',
         type: 'ticket',
-        memo: '東京・大阪会場の一般抽選受付最終日。'
+        memo: '東京・大阪会場の一般抽選受付最終日。',
+        links: [{ label: '🎟️ 受付対象サイトはこちら (購入リンク)', url: 'https://example.com/idol-a-fanmeeting', type: 'ticket' }]
     }
 ];
 
@@ -250,10 +257,10 @@ function createDayCell(dayNum, isOtherMonth, year, month, isToday = false) {
         indicator.textContent = `${e.time ? e.time + ' ' : ''}${e.title}`;
         indicator.title = `${e.title}\n時間: ${e.time || '未定'}\n詳細: ${e.memo || 'なし'}`;
         
-        // クリックで詳細をトースト表示
+        // クリックで詳細モーダルを表示 (v3)
         indicator.addEventListener('click', (event) => {
             event.stopPropagation();
-            showToast(`📅 ${e.title}`, `【時間】${e.time || '未定'}\n【詳細】${e.memo || 'メモなし'}`, e.type);
+            openDetailModal(e.id);
         });
         
         indicatorsWrapper.appendChild(indicator);
@@ -380,9 +387,9 @@ function renderUpcomingEvents() {
             </div>
         `;
         
-        // クリックイベント
+        // クリックイベントで詳細モーダルを表示 (v3)
         item.addEventListener('click', () => {
-            showToast(`📅 ${e.title}`, `【詳細】${e.memo || '特になし'}`, e.type);
+            openDetailModal(e.id);
         });
         
         listEl.appendChild(item);
@@ -484,6 +491,14 @@ function confirmExtractedEvent() {
         return;
     }
     
+    // リンクのダミーを自動追加 (v3)
+    let dummyLinks = [];
+    if (type === 'stream') {
+        dummyLinks.push({ label: '📺 YouTube配信を見る (配信リンク)', url: 'https://youtube.com', type: 'stream' });
+    } else if (type === 'ticket') {
+        dummyLinks.push({ label: '🎟️ チケット購入サイトへ (購入リンク)', url: 'https://example.com/ticket', type: 'ticket' });
+    }
+    
     // イベント配列へ追加
     const newEvent = {
         id: events.length + 1,
@@ -492,7 +507,8 @@ function confirmExtractedEvent() {
         date,
         time,
         type,
-        memo
+        memo,
+        links: dummyLinks
     };
     
     events.push(newEvent);
@@ -591,6 +607,14 @@ function saveNewEvent() {
         return;
     }
     
+    // リンクのダミーを自動追加 (v3)
+    let dummyLinks = [];
+    if (type === 'stream') {
+        dummyLinks.push({ label: '📺 YouTube配信を見る (配信リンク)', url: 'https://youtube.com', type: 'stream' });
+    } else if (type === 'ticket') {
+        dummyLinks.push({ label: '🎟️ チケット購入サイトへ (購入リンク)', url: 'https://example.com/ticket', type: 'ticket' });
+    }
+
     // イベントオブジェクト作成＆追加
     const newEvent = {
         id: events.length + 1,
@@ -599,7 +623,8 @@ function saveNewEvent() {
         date,
         time,
         type,
-        memo
+        memo,
+        links: dummyLinks
     };
     
     events.push(newEvent);
@@ -647,4 +672,67 @@ function showToast(title, message, type = 'success') {
             toast.remove();
         });
     }, 5000);
+}
+
+// -------------------------------------------------------------
+// イベント詳細モーダルの制御 (v3)
+// -------------------------------------------------------------
+function openDetailModal(eventId) {
+    const event = events.find(e => e.id === eventId);
+    if (!event) return;
+    
+    const oshiName = event.oshi === 'idol-a' ? 'アイドルA' : event.oshi === 'vtuber-b' ? 'VTuber B' : 'グループX';
+    const typeName = event.type === 'live' ? 'イベント' : event.type === 'stream' ? '生配信' : event.type === 'ticket' ? '締切' : 'メディア';
+    
+    // 値の書き換え
+    document.getElementById('detail-oshi-name').textContent = oshiName;
+    document.getElementById('detail-title').textContent = event.title;
+    document.getElementById('detail-oshi-label').textContent = oshiName;
+    
+    // 日付フォーマット
+    const dateObj = new Date(event.date);
+    const dateFormatted = `${dateObj.getFullYear()}年${String(dateObj.getMonth() + 1).padStart(2, '0')}月${String(dateObj.getDate()).padStart(2, '0')}日 ${event.time || '未定'}`;
+    document.getElementById('detail-datetime').textContent = dateFormatted;
+    
+    // バッジ
+    const badge = document.getElementById('detail-type-badge');
+    badge.textContent = typeName;
+    badge.className = `timeline-type-badge event-${event.type}`;
+    
+    // メモ
+    document.getElementById('detail-memo-text').textContent = event.memo || '詳細な情報はありません。';
+    
+    // リンクボタンの構築
+    const linksContainer = document.getElementById('detail-links-container');
+    linksContainer.innerHTML = '';
+    
+    const eventLinks = event.links || [];
+    if (eventLinks.length > 0) {
+        eventLinks.forEach(link => {
+            const a = document.createElement('a');
+            a.href = link.url;
+            a.target = '_blank';
+            a.className = `detail-link-btn detail-link-btn-${link.type || 'generic'}`;
+            a.innerHTML = link.label;
+            linksContainer.appendChild(a);
+        });
+    } else {
+        // リンクが設定されていない場合のダミーリンク生成
+        const a = document.createElement('a');
+        a.href = '#';
+        a.className = `detail-link-btn detail-link-btn-generic`;
+        a.innerHTML = '🔗 公式情報サイトを確認する';
+        a.onclick = (e) => {
+            e.preventDefault();
+            showToast('🔗 ダミーリンク', '本番環境では公式の各URLに直接遷移します。', 'success');
+        };
+        linksContainer.appendChild(a);
+    }
+    
+    // 表示
+    document.getElementById('event-detail-modal').classList.remove('hidden');
+}
+
+function closeDetailModal() {
+    document.getElementById('event-detail-modal').classList.add('hidden');
 }

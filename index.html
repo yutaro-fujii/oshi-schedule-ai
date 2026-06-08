@@ -433,6 +433,48 @@
         </div>
     </div>
 
+    <!-- イベント詳細モーダル (v3) -->
+    <div class="modal-backdrop hidden" id="event-detail-modal">
+        <div class="modal-card glass-card">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-circle-info text-primary"></i> <span id="detail-oshi-name">推し</span> の予定詳細</h3>
+                <button class="close-modal-btn" onclick="closeDetailModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="detail-header-section">
+                    <span class="timeline-type-badge" id="detail-type-badge">配信</span>
+                    <h2 id="detail-title" class="detail-title-text">イベントタイトル</h2>
+                </div>
+                <div class="detail-info-list">
+                    <div class="detail-info-item">
+                        <i class="fa-solid fa-calendar-days text-primary"></i>
+                        <div>
+                            <span class="info-label">日時</span>
+                            <span class="info-value" id="detail-datetime">2026年06月01日 20:00</span>
+                        </div>
+                    </div>
+                    <div class="detail-info-item">
+                        <i class="fa-solid fa-star text-primary"></i>
+                        <div>
+                            <span class="info-label">対象の推し</span>
+                            <span class="info-value" id="detail-oshi-label">アイドルA</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="detail-description">
+                    <span class="info-label"><i class="fa-solid fa-align-left"></i> メモ・詳細</span>
+                    <p id="detail-memo-text">予定の詳細メモがここに入ります。</p>
+                </div>
+                <div class="detail-links" id="detail-links-container">
+                    <!-- JSで動的にボタンを追加 -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-cancel" onclick="closeDetailModal()">閉じる</button>
+            </div>
+        </div>
+    </div>
+
     <!-- トースト通知コンテナ -->
     <div class="toast-container" id="toast-container"></div>
 
