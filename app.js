@@ -150,6 +150,17 @@ document.addEventListener('DOMContentLoaded', () => {
     // 今日の日付をセット
     const today = new Date();
     document.getElementById('modal-date').value = today.toISOString().split('T')[0];
+
+    // 外部連携のトグルの初期状態同期 (v4)
+    ['line', 'discord', 'google'].forEach(service => {
+        const btn = document.getElementById(`btn-int-${service}`);
+        const toggle = document.getElementById(`toggle-auto-${service}`);
+        if (btn && toggle) {
+            const isConnected = btn.classList.contains('connected');
+            toggle.checked = isConnected;
+            toggle.disabled = !isConnected;
+        }
+    });
 });
 
 // -------------------------------------------------------------
@@ -559,15 +570,24 @@ function showNotificationDemo() {
 
 function toggleIntegration(service) {
     const btn = document.getElementById(`btn-int-${service}`);
+    const toggle = document.getElementById(`toggle-auto-${service}`);
     
     if (btn.classList.contains('connected')) {
-        // 解除の確認をとる（ルール：ファイルを消す時のみ許可要、これは設定変更なのでそのままトグルOK）
+        // 解除の確認をとる
         btn.classList.remove('connected');
         btn.textContent = '連携する';
+        if (toggle) {
+            toggle.checked = false;
+            toggle.disabled = true;
+        }
         showToast('🔌 連携解除', `サービスとの同期を解除しました。`, 'ticket');
     } else {
         btn.classList.add('connected');
         btn.textContent = '連携中';
+        if (toggle) {
+            toggle.checked = true;
+            toggle.disabled = false;
+        }
         const serviceName = service === 'line' ? 'LINE Notify' : service === 'discord' ? 'Discord Webhook' : 'Googleカレンダー';
         showToast('🔗 連携成功', `${serviceName}とのアカウント連携が完了しました！`, 'success');
     }
@@ -735,4 +755,42 @@ function openDetailModal(eventId) {
 
 function closeDetailModal() {
     document.getElementById('event-detail-modal').classList.add('hidden');
+}
+
+// -------------------------------------------------------------
+// Googleカレンダーエクスポート ＆ 自動通知トグル制御 (v4)
+// -------------------------------------------------------------
+function addToGoogleCalendarFromModal() {
+    const title = document.getElementById('detail-title').textContent;
+    showToast(
+        '📅 Googleカレンダー連携',
+        `「${title}」をあなたのGoogleカレンダーに登録しました！`,
+        'success'
+    );
+}
+
+function toggleAutoNotification(service) {
+    let serviceName = '外部サービス';
+    let isChecked = false;
+    
+    if (service === 'line') {
+        serviceName = 'LINE Notify';
+        isChecked = document.getElementById('toggle-auto-line').checked;
+    } else if (service === 'discord') {
+        serviceName = 'Discord Webhook';
+        isChecked = document.getElementById('toggle-auto-discord').checked;
+    } else if (service === 'google') {
+        serviceName = 'Google カレンダー';
+        isChecked = document.getElementById('toggle-auto-google').checked;
+    }
+    
+    const statusText = isChecked ? 'ON' : 'OFF';
+    const type = isChecked ? 'success' : 'ticket';
+    const icon = isChecked ? '🔔' : '🔕';
+    
+    showToast(
+        `${icon} 通知設定変更`,
+        `${serviceName}への予定の自動同期・通知を ${statusText} にしました。`,
+        type
+    );
 }

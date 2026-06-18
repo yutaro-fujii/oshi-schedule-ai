@@ -340,9 +340,18 @@
                                             <p>毎朝その日の推しの予定をLINEでお届けします。</p>
                                         </div>
                                     </div>
-                                    <button class="int-btn connected" id="btn-int-line" onclick="toggleIntegration('line')">
-                                        連携中
-                                    </button>
+                                    <div class="int-controls">
+                                        <div class="int-options">
+                                            <span class="int-toggle-label">自動通知</span>
+                                            <label class="switch">
+                                                <input type="checkbox" id="toggle-auto-line" checked onchange="toggleAutoNotification('line')">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </div>
+                                        <button class="int-btn connected" id="btn-int-line" onclick="toggleIntegration('line')">
+                                            連携中
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div class="integration-item">
@@ -353,9 +362,18 @@
                                             <p>自分専用の推し活サーバーのチャンネルにイベント情報を自動通知。</p>
                                         </div>
                                     </div>
-                                    <button class="int-btn" id="btn-int-discord" onclick="toggleIntegration('discord')">
-                                        連携する
-                                    </button>
+                                    <div class="int-controls">
+                                        <div class="int-options">
+                                            <span class="int-toggle-label">自動通知</span>
+                                            <label class="switch">
+                                                <input type="checkbox" id="toggle-auto-discord" onchange="toggleAutoNotification('discord')">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </div>
+                                        <button class="int-btn" id="btn-int-discord" onclick="toggleIntegration('discord')">
+                                            連携する
+                                        </button>
+                                    </div>
                                 </div>
 
                                 <div class="integration-item">
@@ -366,9 +384,18 @@
                                             <p>プライベートの予定と一緒に、推し活スケジュールを自動で重ねて表示。</p>
                                         </div>
                                     </div>
-                                    <button class="int-btn" id="btn-int-google" onclick="toggleIntegration('google')">
-                                        連携する
-                                    </button>
+                                    <div class="int-controls">
+                                        <div class="int-options">
+                                            <span class="int-toggle-label">自動同期</span>
+                                            <label class="switch">
+                                                <input type="checkbox" id="toggle-auto-google" onchange="toggleAutoNotification('google')">
+                                                <span class="slider"></span>
+                                            </label>
+                                        </div>
+                                        <button class="int-btn" id="btn-int-google" onclick="toggleIntegration('google')">
+                                            連携する
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -465,6 +492,14 @@
                     <span class="info-label"><i class="fa-solid fa-align-left"></i> メモ・詳細</span>
                     <p id="detail-memo-text">予定の詳細メモがここに入ります。</p>
                 </div>
+                
+                <div class="google-cal-export">
+                    <button class="action-btn-secondary" id="btn-add-google-cal" onclick="addToGoogleCalendarFromModal()" style="width: 100%; justify-content: center; gap: 0.5rem; border-color: rgba(255,255,255,0.15);">
+                        <i class="fa-brands fa-google" style="color: #ea4335;"></i>
+                        <span>Googleカレンダーに追加する</span>
+                    </button>
+                </div>
+                
                 <div class="detail-links" id="detail-links-container">
                     <!-- JSで動的にボタンを追加 -->
                 </div>

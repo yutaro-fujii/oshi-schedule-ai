@@ -1524,3 +1524,28 @@ input:checked + .slider:before {
     background: rgba(255, 255, 255, 0.1);
     transform: translateY(-2px);
 }
+
+/* ==========================================
+ * v4: Googleカレンダー追加 & 自動通知トグル用スタイル
+ * ========================================== */
+.google-cal-export {
+    margin-bottom: 1.5rem;
+}
+
+.int-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.int-options {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.int-toggle-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
