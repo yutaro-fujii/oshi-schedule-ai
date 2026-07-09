@@ -1549,3 +1549,38 @@ input:checked + .slider:before {
     color: var(--text-muted);
     font-weight: 600;
 }
+
+/* ==========================================
+ * v5: 外部連携成功モーダル用スタイル
+ * ========================================== */
+.int-success-icon-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0 auto;
+    width: 90px;
+    height: 90px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--border-glass);
+    border-radius: 50%;
+    transition: var(--transition-smooth);
+}
+
+.int-success-icon-wrapper i {
+    font-size: 3rem;
+}
+
+.icon-line {
+    color: #06c755;
+    filter: drop-shadow(0 0 15px rgba(6, 199, 85, 0.4));
+}
+
+.icon-discord {
+    color: #5865f2;
+    filter: drop-shadow(0 0 15px rgba(88, 101, 242, 0.4));
+}
+
+.icon-google {
+    color: #ea4335;
+    filter: drop-shadow(0 0 15px rgba(234, 67, 53, 0.4));
+}

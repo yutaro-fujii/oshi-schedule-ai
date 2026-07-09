@@ -590,6 +590,9 @@ function toggleIntegration(service) {
         }
         const serviceName = service === 'line' ? 'LINE Notify' : service === 'discord' ? 'Discord Webhook' : 'Googleカレンダー';
         showToast('🔗 連携成功', `${serviceName}とのアカウント連携が完了しました！`, 'success');
+        
+        // 連携成功時のリッチモーダルを起動 (v5)
+        openIntegrationSuccessModal(service);
     }
 }
 
@@ -793,4 +796,54 @@ function toggleAutoNotification(service) {
         `${serviceName}への予定の自動同期・通知を ${statusText} にしました。`,
         type
     );
+}
+
+// -------------------------------------------------------------
+// 外部サービス連携成功モーダルの制御 (v5)
+// -------------------------------------------------------------
+function openIntegrationSuccessModal(service) {
+    const iconEl = document.getElementById('int-success-icon');
+    const titleEl = document.getElementById('int-success-title');
+    const msgEl = document.getElementById('int-success-message');
+    
+    // アイコンのクラス初期化
+    iconEl.className = '';
+    
+    if (service === 'line') {
+        iconEl.classList.add('fa-brands', 'fa-line', 'icon-line');
+        titleEl.textContent = 'LINE Notify 連携成功！';
+        msgEl.innerHTML = `
+            LINEアカウントとの連携に成功しました！<br><br>
+            <strong>✨ 連携のメリット:</strong><br>
+            ・毎朝当日の推しスケジュールを自動でお届けします。<br>
+            ・生配信開始の5分〜15分前に、LINEへ直前リマインド通知をお送りします。<br>
+            ・チケットやグッズの締切当日朝にも自動で警告メッセージが送信されます。
+        `;
+    } else if (service === 'discord') {
+        iconEl.classList.add('fa-brands', 'fa-discord', 'icon-discord');
+        titleEl.textContent = 'Discord Webhook 連携成功！';
+        msgEl.innerHTML = `
+            Discordサーバーとの連携に成功しました！<br><br>
+            <strong>✨ 連携のメリット:</strong><br>
+            ・設定したチャンネルへ、推しの新規イベント情報が自動投稿されます。<br>
+            ・配信開始時にサーバーのメンバーにメンション（@here 等）付きで自動通知できます。<br>
+            ・コミュニティ全体での予定共有・同時視聴会などの連携がスムーズになります。
+        `;
+    } else if (service === 'google') {
+        iconEl.classList.add('fa-brands', 'fa-google', 'icon-google');
+        titleEl.textContent = 'Google カレンダー 同期成功！';
+        msgEl.innerHTML = `
+            Googleカレンダーとの同期に成功しました！<br><br>
+            <strong>✨ 連携のメリット:</strong><br>
+            ・推し活スケジュールが、Googleカレンダー上に専用レイヤーとして自動表示されます。<br>
+            ・ご自身のプライベート予定（バイト、仕事、学校など）と重ね合わせて、推し活の計画が立てやすくなります。<br>
+            ・カレンダーの同期設定から、いつでも自動更新の間隔をカスタマイズできます。
+        `;
+    }
+    
+    document.getElementById('integration-success-modal').classList.remove('hidden');
+}
+
+function closeIntegrationSuccessModal() {
+    document.getElementById('integration-success-modal').classList.add('hidden');
 }
